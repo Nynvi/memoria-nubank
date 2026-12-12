@@ -408,8 +408,8 @@ const REUNIAO = `<svg viewBox="0 0 60 40" preserveAspectRatio="xMidYMid meet" ar
       f.appendChild(at(novo('banc'),'c'+(2*d),'c'+(2*d-1),'g'+c1,'g'+g2));
     }
   }
-  const ru = at(novo('reuniao',REUNIAO+'<b>Mesa de reunião</b>'),'c14','c13','g'+T_REUNIAO.fileiras[0],'g'+T_REUNIAO.fileiras[1]);
-  ru.setAttribute('role','img'); ru.setAttribute('aria-label','Mesa de reunião'); f.appendChild(ru);
+  const ru = at(novo('reuniao',REUNIAO+'<b>Mesa</b>'),'c14','c13','g'+T_REUNIAO.fileiras[0],'g'+T_REUNIAO.fileiras[1]);
+  ru.setAttribute('role','img'); ru.setAttribute('aria-label','Mesa (sem PA)'); f.appendChild(ru);
   for(let g=1;g<=G;g++) T_COL_PIL.forEach(c => { if(tSemPA(c,g)){ const e=at(novo('pil'),'c'+c,'c'+c,'g'+g,'g'+g); e.title='Pilastra'; f.appendChild(e); } });
   TODAS.forEach(n => { const p=PA[n]; if(p.andar!=='t') return;
     const b=document.createElement('button'); b.type='button'; b.className='pa'; b.dataset.n=n;
