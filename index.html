@@ -114,14 +114,33 @@ h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;lett
 .chip.pri{background:var(--roxo);border-color:var(--roxo);color:#fff}
 .chip.pri:disabled{opacity:.5;cursor:default}
 .zoom{display:inline-flex;gap:4px}.zoom .chip{padding:0 12px}.zoom .q{width:44px;justify-content:center;font-size:19px;padding:0}
+.mais{display:contents}
+@media(max-width:700px){
+ .topo{padding:16px 14px 18px}.prog{margin-top:12px;gap:14px}
+ .big{font-size:48px}.nums{margin-top:8px;font-size:13.5px}.dias{margin-top:10px}
+ .dia{padding:9px 12px}.dia .v{font-size:26px}.blocos{gap:6px}.bl{font-size:13px}
+ .painel{padding:8px 0 8px}
+ .fer{gap:6px}
+ .busca{order:2;flex:1 1 100%;margin:0 12px}
+ #b-inst,#b-desf{order:3;margin-left:12px}
+ #b-desf{margin-left:0}
+ .dica{order:4;margin:0 12px}
+ .mais{display:flex;order:1;flex:1 1 100%;flex-wrap:nowrap;gap:6px;overflow-x:auto;padding:0 12px;scrollbar-width:none}
+ .mais::-webkit-scrollbar{display:none}
+ .mais>*{flex:none}
+ .mais+.mais{order:5}
+ .chip,.busca input{height:40px}.seg button{height:32px}.andares button{height:34px}
+}
 .dica{flex-basis:100%;font-size:13.5px;color:var(--mut);margin:0}
 .dica b{color:var(--ink)}.dica .x{color:var(--prob)}
 </style>
 <section class="painel" aria-label="Ferramentas do mapa">
  <div class="in fer">
+  <div class="mais">
   <div class="seg andares" role="tablist" aria-label="Andar">
    <button type="button" role="tab" data-a="t" aria-pressed="true">Térreo <small id="ta-t"></small></button>
    <button type="button" role="tab" data-a="1" aria-pressed="false">1º andar <small id="ta-1"></small></button>
+  </div>
   </div>
   <label class="busca">
    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -129,6 +148,7 @@ h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;lett
   </label>
   <button type="button" class="chip pri" id="b-inst" hidden>Instalar</button>
   <button type="button" class="chip" id="b-desf" hidden>Desfazer</button>
+  <div class="mais">
   <div class="seg" role="group" aria-label="O que um toque na PA faz">
    <button type="button" data-m="instalar" aria-pressed="true">Instalar</button>
    <button type="button" data-m="problema" aria-pressed="false">Problema</button>
@@ -140,6 +160,7 @@ h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;lett
    <button type="button" class="chip" id="ajustar" aria-pressed="false">Ajustar à tela</button>
    <button type="button" class="chip q" id="menos" aria-label="Diminuir mapa">−</button>
    <button type="button" class="chip q" id="mais" aria-label="Aumentar mapa">+</button>
+  </div>
   </div>
   <p class="dica" id="dica" aria-live="polite" hidden></p>
  </div>
@@ -254,6 +275,7 @@ body.em-t .so-1{display:none}
 .fx{width:40px;height:40px;border-radius:50%;border:1px solid var(--edge);background:none;color:var(--mut);font-size:20px;cursor:pointer}
 .aviso{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));z-index:60;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);font-weight:500;font-size:14.5px;padding:10px 16px;border-radius:12px;box-shadow:0 10px 30px #0006;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);text-align:center}
 .aviso.on{opacity:1;transform:translate(-50%,0)}
+.ficha.on~.aviso{top:calc(16px + env(safe-area-inset-top,0px));bottom:auto}
 </style>
 <aside class="ficha" id="ficha" aria-label="Detalhes da PA">
  <div class="cab">
