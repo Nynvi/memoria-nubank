@@ -259,7 +259,7 @@ body.em-t .so-1{display:none}
 <p class="rod" id="rod">Toque numa PA para marcar a memória de 16 GB como instalada (toque de novo desfaz). Para várias, digite na busca: 1481, 1490 ou 1481-1492.</p>
 <p class="obsn so-1">Na planilha do 1º andar, os números de 1925 a 1931 e de 1657 a 1664 estavam repetidos. O mapa segue a sequência das fileiras.</p>
 <div class="acoes">
- <button type="button" class="btn" id="exportar">Exportar relatório (CSV)</button>
+ <button type="button" class="btn" id="exportar">Exportar relatório (Excel)</button>
 </div>
 
 <style>
@@ -603,22 +603,208 @@ $('f-prob').onclick=()=>{ const n=fichaN; if(!n)return; marcar([n], st(n)==='pr'
 $('f-salvar').onclick=()=>{ const n=fichaN; if(!n)return; marcar([n], st(n), $('f-obs').value.trim()); aviso('Observação salva'); abrirFicha(n); };
 addEventListener('keydown',e=>{ if(e.key==='Escape') fecharFicha(); });
 
-/* ===== EXPORTAR CSV ===== */
-$('exportar').onclick = async () => {
-  const pct=(x,t)=>(t?x/t*100:0).toFixed(1).replace('.',',')+'%';
-  const agora=new Date().toISOString();
-  const linha=(nome,l)=>{ const a=l.filter(n=>st(n)==='ok').length, q=l.filter(n=>st(n)==='pr').length; return [nome,l.length,a,pct(a,l.length),l.length-a,pct(l.length-a,l.length),q]; };
-  const L=[['Instalação de memória 16 GB - Nubank'],['Atualizado em',fmtD(agora,1)+' '+fmtH(agora)],[],
-    ['Resumo','Total de PAs','Concluídas','% concluído','Pendentes','% pendente','Com problema'], linha('Geral (térreo + 1º andar)',TODAS)];
-  ['t','1'].forEach(a=>{ L.push(linha(ANDARES[a].nome,DO(a))); [1,2,3].forEach(b=>L.push(linha(`${ANDARES[a].nome} - Bloco ${b}`,DO(a).filter(n=>PA[n].bloco===b)))); });
-  L.push([],['PA','Andar','Bloco','Segmento separado','Status','Data','Horário','Marcado por','Observação']);
-  [...DO('t'),...DO('1')].forEach(n=>{ const p=PA[n], s=st(n), r=estado[n]||{}; const h=r.t&&s!=='pend';
-    L.push([n,ANDARES[p.andar].nome,p.bloco,p.segm?'Sim':'Não',nomeSt(s),h?fmtD(r.t,1):'',h?fmtH(r.t):'',h&&r.por?r.por:'',r.obs||'']); });
-  const csv='﻿'+L.map(l=>l.map(v=>/[;"\n]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:v).join(';')).join('\r\n');
-  const nome=`memoria-16gb-nubank-${diaLocal(new Date())}.csv`;
-  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-  const a=document.createElement('a'); a.href=url; a.download=nome; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),2000); aviso('Relatório baixado');
+/* ===== EXPORTAR RELATÓRIO (Excel .xlsx, gerado aqui mesmo, sem internet) =====
+   Abas: Dados (resumo + lista de PAs) · Resumo geral (andares e dias) · Mapa Térreo · Mapa 1º andar */
+const XL = (() => {
+  const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+  const letra = c => { let s=''; while(c>0){ const m=(c-1)%26; s=String.fromCharCode(65+m)+s; c=Math.floor((c-1)/26); } return s; };
+  /* estilos (índices do cellXfs abaixo) */
+  const S = {txt:0, titulo:1, cab:2, cel:3, pct:4, neg:5, pend:6, ok:7, prob:8, pil:9, faixa:10, caixa:11, bold:12, bloco:13, sub:14};
+  const STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<numFmts count="1"><numFmt numFmtId="164" formatCode="0.0%"/></numFmts>
+<fonts count="9">
+<font><sz val="11"/><name val="Calibri"/></font>
+<font><b/><sz val="15"/><color rgb="FF820AD1"/><name val="Calibri"/></font>
+<font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+<font><sz val="9"/><color rgb="FF555555"/><name val="Calibri"/></font>
+<font><b/><sz val="9"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
+<font><b/><sz val="9"/><color rgb="FF9C0006"/><name val="Calibri"/></font>
+<font><b/><sz val="11"/><color rgb="FF820AD1"/><name val="Calibri"/></font>
+<font><b/><sz val="11"/><name val="Calibri"/></font>
+<font><i/><sz val="10"/><color rgb="FF6A6276"/><name val="Calibri"/></font>
+</fonts>
+<fills count="8">
+<fill><patternFill patternType="none"/></fill>
+<fill><patternFill patternType="gray125"/></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FF820AD1"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FF1E9E50"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFFFC7CE"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FF111111"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFF3E8FC"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/><bgColor indexed="64"/></patternFill></fill>
+</fills>
+<borders count="2">
+<border><left/><right/><top/><bottom/><diagonal/></border>
+<border><left style="thin"><color rgb="FFBFB8C8"/></left><right style="thin"><color rgb="FFBFB8C8"/></right><top style="thin"><color rgb="FFBFB8C8"/></top><bottom style="thin"><color rgb="FFBFB8C8"/></bottom><diagonal/></border>
+</borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="15">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"/>
+<xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="7" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="3" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="4" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="5" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="5" borderId="1" xfId="0" applyFill="1" applyBorder="1"/>
+<xf numFmtId="0" fontId="6" fillId="6" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="6" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="7" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="6" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="8" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
+  class Aba {
+    constructor(nome){ this.nome=nome; this.c={}; this.m=[]; this.w={}; this.h={}; }
+    set(r,c,v,s=0){ (this.c[r]=this.c[r]||{})[c]={v,s}; return this; }
+    linha(r,vals,s){ vals.forEach((v,i)=>{ if(v!==undefined&&v!==null) this.set(r,i+1,v,Array.isArray(s)?s[i]:s); }); }
+    merge(r1,c1,r2,c2){ this.m.push(`${letra(c1)}${r1}:${letra(c2)}${r2}`); }
+    xml(){
+      const rows = Object.keys({...this.c,...this.h}).map(Number).sort((a,b)=>a-b);
+      const cols = Object.keys(this.w).map(Number).sort((a,b)=>a-b).map(c=>`<col min="${c}" max="${c}" width="${this.w[c]}" customWidth="1"/>`).join('');
+      const sd = rows.map(r => {
+        const cs = Object.keys(this.c[r]||{}).map(Number).sort((a,b)=>a-b).map(c => { const {v,s}=this.c[r][c], ref=letra(c)+r;
+          if(v==='' ) return `<c r="${ref}" s="${s}"/>`;
+          return typeof v==='number' ? `<c r="${ref}" s="${s}"><v>${v}</v></c>` : `<c r="${ref}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${esc(v)}</t></is></c>`; }).join('');
+        const ht = this.h[r] ? ` ht="${this.h[r]}" customHeight="1"` : '';
+        return `<row r="${r}"${ht}>${cs}</row>`; }).join('');
+      return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0" showGridLines="0"/></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols?`<cols>${cols}</cols>`:''}<sheetData>${sd}</sheetData>${this.m.length?`<mergeCells count="${this.m.length}">${this.m.map(x=>`<mergeCell ref="${x}"/>`).join('')}</mergeCells>`:''}<pageMargins left="0.3" right="0.3" top="0.4" bottom="0.4" header="0.2" footer="0.2"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="${this.umaPagina?1:0}"/></worksheet>`;
+    }
+  }
+
+  /* zip simples (sem compressão) */
+  const CRC = (()=>{ const t=new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+  const crc32 = d => { let c=0xFFFFFFFF; for(let i=0;i<d.length;i++) c=CRC[(c^d[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+  function zip(files){
+    const enc=new TextEncoder(), parts=[], cen=[]; let off=0;
+    files.forEach(f => { const nm=enc.encode(f.nome), d=enc.encode(f.xml), crc=crc32(d);
+      const h=new DataView(new ArrayBuffer(30));
+      h.setUint32(0,0x04034b50,true); h.setUint16(4,20,true); h.setUint16(6,0x0800,true); h.setUint16(12,0x21,true);
+      h.setUint32(14,crc,true); h.setUint32(18,d.length,true); h.setUint32(22,d.length,true); h.setUint16(26,nm.length,true);
+      parts.push(new Uint8Array(h.buffer),nm,d);
+      const c=new DataView(new ArrayBuffer(46));
+      c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true); c.setUint16(8,0x0800,true); c.setUint16(14,0x21,true);
+      c.setUint32(16,crc,true); c.setUint32(20,d.length,true); c.setUint32(24,d.length,true); c.setUint16(28,nm.length,true); c.setUint32(42,off,true);
+      cen.push(new Uint8Array(c.buffer),nm); off += 30+nm.length+d.length; });
+    const tam=cen.reduce((a,b)=>a+b.length,0), e=new DataView(new ArrayBuffer(22));
+    e.setUint32(0,0x06054b50,true); e.setUint16(8,files.length,true); e.setUint16(10,files.length,true); e.setUint32(12,tam,true); e.setUint32(16,off,true);
+    return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  }
+  function arquivo(abas){
+    const files=[
+      {nome:'[Content_Types].xml', xml:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${abas.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
+      {nome:'_rels/.rels', xml:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+      {nome:'xl/workbook.xml', xml:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${abas.map((a,i)=>`<sheet name="${esc(a.nome)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets></workbook>`},
+      {nome:'xl/_rels/workbook.xml.rels', xml:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${abas.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${abas.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+      {nome:'xl/styles.xml', xml:STYLES},
+      ...abas.map((a,i)=>({nome:`xl/worksheets/sheet${i+1}.xml`, xml:a.xml()}))];
+    return zip(files);
+  }
+  return {Aba, S, arquivo};
+})();
+
+function montarRelatorio(){
+  const {Aba, S} = XL;
+  const agora = new Date().toISOString(), quando = fmtD(agora,1)+' '+fmtH(agora);
+  const frac = (x,t) => t ? x/t : 0;
+  const conta = l => ({t:l.length, ok:l.filter(n=>st(n)==='ok').length, pr:l.filter(n=>st(n)==='pr').length});
+  const linhaRes = (nome,l) => { const c=conta(l); return [nome,c.t,c.ok,frac(c.ok,c.t),c.t-c.ok,frac(c.t-c.ok,c.t),c.pr]; };
+  const estRes = [S.neg,S.cel,S.cel,S.pct,S.cel,S.pct,S.cel];
+  const statusS = n => ({ok:S.ok, pr:S.prob, pend:S.pend})[st(n)];
+
+  /* ---- Aba 1: Dados (igual ao relatório de antes) ---- */
+  const d = new Aba('Dados');
+  d.set(1,1,'Instalação de memória 16 GB - Nubank',S.titulo); d.set(2,1,'Atualizado em',S.bold); d.set(2,2,quando);
+  d.linha(4,['Resumo','Total de PAs','Concluídas','% concluído','Pendentes','% pendente','Com problema'],S.cab);
+  let r=5; d.linha(r++,linhaRes('Geral (térreo + 1º andar)',TODAS),estRes);
+  ['t','1'].forEach(a => { d.linha(r++,linhaRes(ANDARES[a].nome,DO(a)),estRes);
+    [1,2,3].forEach(b => d.linha(r++,linhaRes(`${ANDARES[a].nome} - Bloco ${b}`,DO(a).filter(n=>PA[n].bloco===b)),estRes)); });
+  r++; d.linha(r++,['PA','Andar','Bloco','Segmento separado','Status','Data','Horário','Marcado por','Observação'],S.cab);
+  [...DO('t'),...DO('1')].forEach(n => { const p=PA[n], s=st(n), x=estado[n]||{}, h=x.t&&s!=='pend';
+    d.linha(r++,[n,ANDARES[p.andar].nome,p.bloco,p.segm?'Sim':'Não',nomeSt(s),h?fmtD(x.t,1):'',h?fmtH(x.t):'',h&&x.por?x.por:'',x.obs||''],S.cel); });
+  Object.assign(d.w,{1:26,2:13,3:12,4:17,5:16,6:12,7:13,8:16,9:34});
+
+  /* ---- Aba 2: Resumo geral ---- */
+  const g = new Aba('Resumo geral'); g.umaPagina=true;
+  g.set(1,1,'Resumo geral - memória 16 GB - Nubank',S.titulo); g.set(2,1,'Atualizado em',S.bold); g.set(2,2,quando);
+  g.linha(4,['','Total de máquinas','Feitas','% feito','Pendentes','% pendente','Com problema'],S.cab);
+  g.linha(5,linhaRes('Os 2 andares',TODAS),estRes);
+  g.linha(6,linhaRes('Térreo',DO('t')),estRes);
+  g.linha(7,linhaRes('1º andar',DO('1')),estRes);
+  g.set(9,1,'Por dia',S.titulo);
+  g.linha(10,['Data','Feitas no dia (total)','Térreo','1º andar','Acumulado','% acumulado'],S.cab);
+  const dias = {'2026-12-12':{t:0,'1':0}, '2026-12-13':{t:0,'1':0}};
+  let semData = {t:0,'1':0};
+  TODAS.forEach(n => { if(st(n)!=='ok') return; const x=estado[n], a=PA[n].andar;
+    if(!x.t){ semData[a]++; return; } const k=diaLocal(new Date(x.t)); (dias[k]=dias[k]||{t:0,'1':0})[a]++; });
+  let ac=0; r=11;
+  Object.keys(dias).sort().forEach(k => { const v=dias[k], tot=v.t+v['1']; ac+=tot;
+    g.linha(r++,[k.slice(8)+'/'+k.slice(5,7)+'/'+k.slice(0,4), tot, v.t, v['1'], ac, frac(ac,TOTAL)],[S.neg,S.cel,S.cel,S.cel,S.cel,S.pct]); });
+  if(semData.t+semData['1']){ ac+=semData.t+semData['1']; g.linha(r++,['Sem data',semData.t+semData['1'],semData.t,semData['1'],ac,frac(ac,TOTAL)],[S.neg,S.cel,S.cel,S.cel,S.cel,S.pct]); }
+  g.set(r+1,1,'Verde = instalada · Branco = pendente · Vermelho = com problema · Preto = pilastra (sem PA). Os mapas estão nas próximas abas.',S.sub);
+  Object.assign(g.w,{1:18,2:20,3:12,4:12,5:12,6:13,7:14});
+
+  /* legenda dos mapas */
+  const legenda = (a,r0) => { [[S.ok,'Instalada'],[S.pend,'Pendente'],[S.prob,'Com problema'],[S.pil,'Pilastra']].forEach(([s,t],i)=>{ a.set(r0,2+i*4,'',s); a.set(r0,3+i*4,t,S.bold); }); };
+
+  /* ---- Aba 3: Mapa Térreo (deitado igual ao site: fundo em cima, frente embaixo) ---- */
+  const t = new Aba('Mapa Térreo'); t.umaPagina=true;
+  const colG = gg => 2 + (gg-1) + Math.floor((gg-1)/T_FIL);       /* bloco 2 e 3 pulam 1 coluna de corredor */
+  const ultCol = colG(T_FIL*T_BLOCOS);
+  t.set(1,2,'FUNDO DA OPERAÇÃO',S.faixa); t.merge(1,2,1,ultCol); t.h[1]=22; t.h[2]=6;
+  const linT = {}; let rr=3;
+  for(let dd=7; dd>=1; dd--){ linT[2*dd]=rr++; linT[2*dd-1]=rr++; if(dd>1){ t.h[rr]=6; rr++; } }
+  Object.values(linT).forEach(x=>t.h[x]=20);
+  const mesaR1=linT[T_REUNIAO.col[1]], mesaR2=linT[T_REUNIAO.col[0]];
+  t.set(mesaR1,colG(T_REUNIAO.fileiras[0]),'MESA',S.caixa); for(let rr2=mesaR1;rr2<=mesaR2;rr2++) for(let gg=T_REUNIAO.fileiras[0];gg<=T_REUNIAO.fileiras[1];gg++) if(!(rr2===mesaR1&&gg===T_REUNIAO.fileiras[0])) t.set(rr2,colG(gg),'',S.caixa);
+  t.merge(mesaR1,colG(T_REUNIAO.fileiras[0]),mesaR2,colG(T_REUNIAO.fileiras[1]));
+  for(let gg=1; gg<=T_FIL*T_BLOCOS; gg++) T_COL_PIL.forEach(c => { if(tSemPA(c,gg)) t.set(linT[c],colG(gg),'',S.pil); });
+  DO('t').forEach(n => { const p=PA[n]; t.set(linT[p.c],colG(p.g),n,statusS(n)); });
+  rr++; t.h[rr-1]=6;
+  for(let b=1;b<=T_BLOCOS;b++){ const l=DO('t').filter(n=>PA[n].bloco===b), c1=colG((b-1)*T_FIL+1), c2=colG(b*T_FIL);
+    t.set(rr,c1,`BLOCO ${b} · ${conta(l).ok}/${l.length}`,S.bloco); t.merge(rr,c1,rr,c2); }
+  t.h[rr]=20; rr++;
+  t.set(rr,2,'FRENTE DA OPERAÇÃO (vidro e catracas)',S.faixa); t.merge(rr,2,rr,ultCol); t.h[rr]=22; rr+=2;
+  legenda(t,rr);
+  t.w[1]=2; for(let c=2;c<=ultCol;c++) t.w[c]=5.6; [colG(T_FIL)+1, colG(2*T_FIL)+1].forEach(c=>t.w[c]=2.2);
+
+  /* ---- Aba 4: Mapa 1º andar (mesma disposição do site) ---- */
+  const u = new Aba('Mapa 1º andar'); u.umaPagina=true;
+  const colU = c => c-3;                 /* coluna E da planilha original = B aqui */
+  const linU = r0 => r0-7;               /* fileira 10 = linha 3 */
+  const ultU = colU(42);
+  u.set(1,2,'FUNDO DA OPERAÇÃO',S.faixa); u.merge(1,2,1,ultU); u.h[1]=22; u.h[2]=6;
+  for(let r0=10;r0<=31;r0++) u.h[linU(r0)] = [12,15,18,21,24,27].includes(r0) ? 6 : 20;
+  u.set(linU(10),colU(25),'SALA DO CLIENTE',S.caixa); for(let r0=10;r0<=11;r0++) for(let c=25;c<=29;c++) if(!(r0===10&&c===25)) u.set(linU(r0),colU(c),'',S.caixa);
+  u.merge(linU(10),colU(25),linU(11),colU(29));
+  DO('1').forEach(n => { const p=PA[n]; u.set(linU(p.r),colU(p.c),n,statusS(n)); });
+  u.set(linU(30),colU(SEGM.c1),'Paredinha de vidro',S.sub); u.set(linU(31),colU(SEGM.c1),'Catraca',S.sub);
+  let ru = linU(31)+2;
+  BLOCOS.forEach(b => { const l=DO('1').filter(n=>PA[n].bloco===b.n);
+    u.set(ru,colU(b.c1),`BLOCO ${b.n} · ${conta(l).ok}/${l.length}`,S.bloco); u.merge(ru,colU(b.c1),ru,colU(b.c2)); });
+  u.h[ru]=20; ru++;
+  u.set(ru,2,'FRENTE DA OPERAÇÃO',S.faixa); u.merge(ru,2,ru,ultU); u.h[ru]=22; ru+=2;
+  legenda(u,ru);
+  u.set(ru+1,2,'As PAs do segmento separado (com paredes) aparecem com "Sim" na aba Dados.',S.sub);
+  u.w[1]=2; for(let c=2;c<=colU(43);c++) u.w[c]=5.6; CORR_COL.forEach(c=>u.w[colU(c)]=2.2);
+
+  return XL.arquivo([d,g,t,u]);
+}
+
+$('exportar').onclick = () => {
+  try{
+    const blob = montarRelatorio();
+    const nome = `memoria-16gb-nubank-${diaLocal(new Date())}.xlsx`;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href=url; a.download=nome; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000); aviso('Relatório em Excel baixado');
+  }catch(e){ console.error(e); aviso('Não deu pra gerar o relatório. Tenta de novo.'); }
 };
 
 /* ===== UTILITÁRIOS ===== */
