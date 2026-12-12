@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Memória 16 GB · Nubank 1º andar</title>
-<meta name="description" content="Mapa interativo do primeiro andar de uma operação de atendimento para acompanhar a instalação de memórias RAM de 16 GB em cada posto de atendimento (PA). Toque numa PA para marcar como instalada, com problema ou pendente, ou instale várias pela busca. Mostra o progresso geral, por bloco e por dia, em roxo e branco, no estilo de um mapa de assentos.">
+<title>Memória 16 GB · Nubank</title>
+<meta name="description" content="Mapa interativo do térreo e do primeiro andar de uma operação de atendimento para acompanhar a instalação de memórias RAM de 16 GB em cada posto de atendimento (PA). Toque numa PA para marcar como instalada, com problema ou pendente, ou instale várias pela busca. Mostra o progresso geral, por bloco e por dia, em roxo e branco, no estilo de um mapa de assentos.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
@@ -57,6 +57,8 @@ h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;lett
 .bl span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:#F1E4FC}
 .bl .tr{height:8px;border-radius:99px;background:#ffffff2e;overflow:hidden}
 .bl .tr i{display:block;height:100%;background:#fff;border-radius:inherit;transition:width .6s}
+.bl.forte{font-weight:700;font-size:15px}.bl.forte .tr{height:12px}
+.blocos h3{margin:6px 0 0;font-size:13px;font-weight:600;color:#E1C9F7}
 .dias{margin-top:16px}
 .dias h2{font-size:14px;font-weight:600;margin:0 0 8px;color:#F1E4FC}
 .fds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -74,7 +76,7 @@ h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;lett
  <div class="in">
   <div class="lin1">
    <div>
-    <h1>Memória 16 GB · Nubank 1º andar</h1>
+    <h1>Memória 16 GB · Nubank</h1>
    </div>
    <span class="sync" id="sync" data-s="local"><i></i><span id="sync-t">Salvo neste aparelho</span></span>
   </div>
@@ -105,6 +107,8 @@ h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;lett
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px #0002,inset 0 0 0 1px var(--edge)}
 .seg button[data-m=instalar][aria-pressed=true]{color:var(--roxo-t)}
 .seg button[data-m=problema][aria-pressed=true]{color:var(--prob)}
+.andares button{font-size:15px;height:38px;padding:0 14px}.andares button[aria-pressed=true]{background:var(--roxo);color:#fff;box-shadow:none}
+.andares small{font-weight:600;opacity:.8;font-size:12px;margin-left:4px;font-variant-numeric:tabular-nums}
 .chip{height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 14px;border-radius:12px;border:1px solid var(--edge);background:var(--sf);color:var(--mut);font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
 .chip[aria-pressed=true]{color:var(--roxo-t);border-color:var(--roxo-t);background:var(--roxo-l)}
 .chip.pri{background:var(--roxo);border-color:var(--roxo);color:#fff}
@@ -115,6 +119,10 @@ h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;lett
 </style>
 <section class="painel" aria-label="Ferramentas do mapa">
  <div class="in fer">
+  <div class="seg andares" role="tablist" aria-label="Andar">
+   <button type="button" role="tab" data-a="t" aria-pressed="true">Térreo <small id="ta-t"></small></button>
+   <button type="button" role="tab" data-a="1" aria-pressed="false">1º andar <small id="ta-1"></small></button>
+  </div>
   <label class="busca">
    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
    <input id="busca" type="text" inputmode="numeric" autocomplete="off" placeholder="Buscar ou instalar: 1481, 1490 ou 1481-1492" aria-label="Buscar PAs pelo número. Separe várias por vírgula ou use faixa, ex: 1481-1492" aria-describedby="dica">
@@ -143,6 +151,9 @@ h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;lett
 .leg i{width:20px;height:18px;border-radius:5px;background:var(--seat);box-shadow:inset 0 -3px 0 var(--edge)}
 .leg i.ok{background:var(--roxo);box-shadow:inset 0 -3px 0 var(--roxo2)}
 .leg i.pr{background:var(--prob-l);box-shadow:inset 0 0 0 1.5px var(--prob)}
+.leg i.pil-l{width:14px;height:14px;border-radius:3px;background:var(--parede);box-shadow:none}
+.leg i.vid-l{width:22px;height:5px;border-radius:2px;background:var(--vidro);box-shadow:none}
+body:not(.em-t) .so-t{display:none}
 .rolo{overflow-x:auto;padding:14px 16px 24px;scrollbar-width:thin}
 .mapa{display:grid;gap:var(--g);width:max-content;margin:0 auto;position:relative}
 .faixa{display:grid;place-items:center;border-radius:10px;background:var(--sf);color:var(--mut);font-size:max(12px,calc(var(--s)*.3));font-weight:600;letter-spacing:.02em}
@@ -154,7 +165,7 @@ h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;lett
 .rot-bl small{font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
 </style>
 <div class="leg" aria-hidden="true">
- <span><i></i>Pendente</span><span><i class="ok"></i>16 GB instalada</span><span><i class="pr"></i>Com problema</span>
+ <span><i></i>Pendente</span><span><i class="ok"></i>16 GB instalada</span><span><i class="pr"></i>Com problema</span><span class="so-t"><i class="pil-l"></i>Pilastra</span><span class="so-t"><i class="vid-l"></i>Vidro</span>
 </div>
 
 <style>
@@ -194,10 +205,25 @@ h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;lett
 .parede-v::after{content:"";position:absolute;left:0;top:30%;bottom:30%;border-left:2px dashed var(--vidro);transform:translateX(-50%)}
 .catraca{position:relative;z-index:2;display:flex;align-items:center;gap:6px;color:var(--mut);font-size:max(11px,calc(var(--s)*.24));font-weight:600;margin-left:calc(var(--g)*-.5 - 1.5px);margin-top:calc(var(--g)*-.5);padding-left:calc(var(--s)*.42)}
 .catraca::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:repeating-linear-gradient(180deg,var(--prob) 0 5px,transparent 5px 8px);transform:translateX(-50%)}
+.vert{writing-mode:vertical-rl}.vert.fr{transform:rotate(180deg)}
+.moldura{position:relative;z-index:0;pointer-events:none;border:3px solid var(--parede);border-left:0;margin-left:5px;margin-right:5px}
+.ed-vid,.ed-par,.ed-cr{position:relative;z-index:2;justify-self:center;margin-block:calc(var(--g)*-.5)}
+.ed-vid{width:5px;border-radius:2px;background:var(--vidro)}
+.ed-par{width:3px;background:var(--parede)}
+.ed-cr{width:3px;background:repeating-linear-gradient(180deg,var(--prob) 0 5px,transparent 5px 8px)}
+.ed-cr svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:calc(var(--s)*.62);height:auto;background:var(--bg);border-radius:6px;color:var(--ink)}
+.pil{z-index:1;place-self:center;width:62%;aspect-ratio:1;border-radius:4px;background:var(--parede);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--bg) 25%,transparent)}
+.reuniao{position:relative;z-index:1;display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;padding:4px;border-radius:10px;background:var(--roxo-l);border:1.5px solid color-mix(in srgb,var(--roxo-t) 45%,transparent)}
+.reuniao svg{width:100%;height:100%;min-height:0}
+.reuniao b{font-size:max(11px,calc(var(--s)*.22));color:var(--roxo-t);font-weight:700;line-height:1.1;text-align:center}
+.rot-t{align-self:center;display:flex;align-items:center;gap:10px;font-weight:700;font-size:max(13px,calc(var(--s)*.32));color:var(--roxo-t)}
+.rot-t small{font-weight:600;color:var(--mut);font-variant-numeric:tabular-nums}
+body.em-t .so-1{display:none}
 .catraca svg{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);height:min(78%,calc(var(--s)*.7));width:auto;background:var(--bg);border-radius:6px;padding:2px 0;color:var(--ink)}
 </style>
 <div class="rolo" id="rolo">
- <div class="mapa" id="mapa"></div>
+ <div class="mapa" id="mapa-t"></div>
+ <div class="mapa" id="mapa-1" hidden></div>
 </div>
 
 <style>
@@ -210,7 +236,7 @@ h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;lett
 .obsn{font-size:13px;color:var(--fa);text-align:center;margin:0 16px 8px}
 </style>
 <p class="rod" id="rod">Toque numa PA para marcar a memória de 16 GB como instalada (toque de novo desfaz). Para várias, digite na busca: 1481, 1490 ou 1481-1492.</p>
-<p class="obsn">Na planilha, os números de 1925 a 1931 e de 1657 a 1664 estavam repetidos. O mapa segue a sequência das fileiras.</p>
+<p class="obsn so-1">Na planilha do 1º andar, os números de 1925 a 1931 e de 1657 a 1664 estavam repetidos. O mapa segue a sequência das fileiras.</p>
 <div class="acoes">
  <button type="button" class="btn" id="exportar">Exportar relatório (CSV)</button>
 </div>
@@ -274,12 +300,29 @@ const ORDEM = ['fu',10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,
 const GL = {}; ORDEM.forEach((r,i)=>GL[r]=i+1);
 const gc = c => c-4;
 
-const PA = {};   /* num -> {r,c,bloco,segm} */
+const PA = {};   /* num -> {andar,bloco,...} */
 LINHAS.forEach(([r,trs]) => trs.forEach(([c0,n0,p,q]) => { for(let i=0;i<q;i++){const c=c0+i,n=n0+p*i;
   const b=BLOCOS.find(b=>c>=b.c1&&c<=b.c2).n;
-  PA[n]={r,c,bloco:b,segm:r>=SEGM.r1&&r<=SEGM.r2&&c>=SEGM.c1&&c<SEGM.c2};}}));
+  PA[n]={andar:'1',r,c,bloco:b,segm:r>=SEGM.r1&&r<=SEGM.r2&&c>=SEGM.c1&&c<SEGM.c2};}}));
+
+/* ===== TÉRREO =====
+   7 bancadas (14 colunas de PA), 3 blocos de 12 fileiras, de cima pra baixo: Bloco 1, 2, 3.
+   Frente (catracas e vidro) na esquerda, fundo na direita.
+   A numeração começa em 1975 no topo da coluna 1, desce pelos 3 blocos, sobe pela coluna 2, desce pela 3...
+   Pilastras (P) e a mesa de reunião não têm PA. */
+const T_COLS = 14, T_FIL = 12, T_BLOCOS = 3;
+const T_PILASTRAS = {1:[3,10], 2:[2,9], 3:[1,8]};      /* fileiras com pilastra em cada bloco */
+const T_COL_PIL = [4, 9];                              /* colunas com pilastra */
+const T_REUNIAO = {col:[13,14], bloco:1, fileiras:[1,4]};
+const tSemPA = (c,g) => { const b=Math.ceil(g/T_FIL), r=(g-1)%T_FIL+1;
+  return (T_COL_PIL.includes(c) && T_PILASTRAS[b].includes(r)) || (T_REUNIAO.col.includes(c) && b===T_REUNIAO.bloco && r>=T_REUNIAO.fileiras[0] && r<=T_REUNIAO.fileiras[1]); };
+{ let n=1975;
+  for(let c=1;c<=T_COLS;c++){ const gs=[...Array(T_FIL*T_BLOCOS)].map((_,i)=>i+1); if(c%2===0) gs.reverse();
+    gs.forEach(g => { if(tSemPA(c,g)) return; PA[n]={andar:'t',c,g,bloco:Math.ceil(g/T_FIL),fil:(g-1)%T_FIL+1}; n++; }); } }
+const ANDARES = {t:{nome:'Térreo'}, '1':{nome:'1º andar'}};
 const TODAS = Object.keys(PA).map(Number).sort((a,b)=>a-b);
 const TOTAL = TODAS.length, GB = 16;
+const DO = a => TODAS.filter(n=>PA[n].andar===a);
 
 /* ===== ESTADO: estado[num] = {s:'ok'|'pr'|'pend', t, por, obs} ===== */
 const LS='ram16-nubank-1andar:v1', LSP='ram16-nubank-1andar:pref';
@@ -302,7 +345,7 @@ const SALA = `<svg viewBox="0 0 100 44" preserveAspectRatio="xMidYMid meet" aria
  <g fill="#4CAF7A"><circle cx="5" cy="5" r="3.4"/><circle cx="95" cy="5" r="3.4"/></g></svg>`;
 const CATRACA = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="18" rx="1.5"/><path d="M12 10l-8-3M12 10l8-3M12 10v-6" opacity=".9"/><circle cx="12" cy="10" r="1.4" fill="currentColor"/></svg>`;
 
-const mapa = $('mapa'); const botoes = {};
+const mapa = $('mapa-1'), mapaT = $('mapa-t'); const botoes = {};
 const col = c => CORR_COL.includes(c) ? 'calc(var(--s)*.7)' : c===PAREDE_COL ? '12px' : 'var(--s)';
 mapa.style.gridTemplateColumns = Array.from({length:40},(_,i)=>col(i+5)).join(' ');
 mapa.style.gridTemplateRows = ORDEM.map(r => r==='fu'||r==='fr' ? 'calc(var(--s)*.85)' : r==='bl' ? 'minmax(32px,auto)'
@@ -320,7 +363,7 @@ const novo = (cls,html) => { const e=document.createElement('div'); e.className=
   const sala = pos(novo('sala',SALA+'<b>Sala do cliente</b>'),10,11,25,29); sala.setAttribute('role','img'); sala.setAttribute('aria-label','Sala do cliente');
   f.appendChild(sala);
   TODAS.forEach(n => {
-    const p = PA[n], b = document.createElement('button');
+    const p = PA[n]; if(p.andar!=='1') return; const b = document.createElement('button');
     b.type='button'; b.className='pa'; b.dataset.n=n;
     b.innerHTML = RAM + `<span class="n">${n}</span>`;
     b.style.gridRow = GL[p.r]; b.style.gridColumn = gc(p.c);
@@ -329,10 +372,64 @@ const novo = (cls,html) => { const e=document.createElement('div'); e.className=
   f.appendChild(pos(novo('segm','<span>Segmento separado</span>'),SEGM.r1,SEGM.r2,SEGM.c1,SEGM.c2));
   f.appendChild(pos(novo('parede-v','<span>Paredinha de vidro</span>'),30,30,40,42));
   f.appendChild(pos(novo('catraca',CATRACA+'<span>Catraca</span>'),31,31,40,42));
-  BLOCOS.forEach(bl => { const e=pos(novo('rot-bl',`Bloco ${bl.n} <small id="rb${bl.n}"></small>`),'bl','bl',bl.c1,bl.c2); f.appendChild(e); });
+  BLOCOS.forEach(bl => { const e=pos(novo('rot-bl',`Bloco ${bl.n} <small id="rb1${bl.n}"></small>`),'bl','bl',bl.c1,bl.c2); f.appendChild(e); });
   f.appendChild(pos(novo('faixa fr','Frente da operação'),'fr','fr',5,42));
   mapa.appendChild(f);
 })();
+
+const REUNIAO = `<svg viewBox="0 0 40 60" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+ <rect x="12" y="4" width="16" height="52" rx="3" fill="var(--bg)" stroke="var(--roxo-t)" stroke-width="1.4"/>
+ <g fill="var(--roxo-t)" opacity=".85">${[12,30,48].map(y=>`<circle cx="6" cy="${y}" r="4"/><circle cx="34" cy="${y}" r="4"/>`).join('')}</g></svg>`;
+(function montarTerreo(){
+  /* colunas da grade: frente | borda | respiro | 7 × (PA esq, PA dir, corredor) | respiro | borda | fundo */
+  const C=['fr','ed','pad']; for(let d=1;d<=7;d++){ C.push('c'+(2*d-1),'c'+(2*d)); if(d<7) C.push('a'+d); } C.push('pad2','edR','fu');
+  const R=['l1']; for(let b=1;b<=T_BLOCOS;b++){ for(let r=1;r<=T_FIL;r++) R.push('g'+((b-1)*T_FIL+r)); R.push(b<T_BLOCOS?'l'+(b+1):'fim'); }
+  const CI={}, RI={}; C.forEach((k,i)=>CI[k]=i+1); R.forEach((k,i)=>RI[k]=i+1);
+  mapaT.style.gridTemplateColumns = C.map(k => k==='fr'||k==='fu' ? 'calc(var(--s)*.85)' : k==='ed'||k==='edR' ? '14px'
+    : k.startsWith('pad') ? 'calc(var(--s)*.3)' : k[0]==='a' ? 'calc(var(--s)*.6)' : 'var(--s)').join(' ');
+  mapaT.style.gridTemplateRows = R.map(k => k[0]==='g' ? 'calc(var(--s)*1.12)' : k==='fim' ? 'calc(var(--s)*.55)' : 'minmax(34px,calc(var(--s)*.75))').join(' ');
+  const at = (el,r1,r2,c1,c2) => { el.style.gridRow=`${RI[r1]} / ${RI[r2]+1}`; el.style.gridColumn=`${CI[c1]} / ${CI[c2]+1}`; return el; };
+  const f = document.createDocumentFragment(), G = T_FIL*T_BLOCOS;
+  f.appendChild(at(novo('faixa fr vert','Frente da operação'),'l1','fim','fr','fr'));
+  f.appendChild(at(novo('faixa vert','Fundo da operação'),'l1','fim','fu','fu'));
+  f.appendChild(at(novo('moldura'),'l1','fim','ed','edR'));
+  /* lado da frente: catraca, vidro (Bloco 1), catraca, vidro, parede */
+  const cr = r => { const e=at(novo('ed-cr',CATRACA),r,r,'ed','ed'); e.title='Catraca'; e.setAttribute('aria-label','Catraca'); e.setAttribute('role','img'); return e; };
+  f.appendChild(cr('l1'));
+  f.appendChild(at(novo('ed-vid'),'g1','g'+T_FIL,'ed','ed')).title='Vidro';
+  f.appendChild(cr('l2'));
+  f.appendChild(at(novo('ed-vid'),'g'+(T_FIL+1),'g'+(T_FIL+1),'ed','ed')).title='Vidro';
+  f.appendChild(at(novo('ed-par'),'g'+(T_FIL+2),'fim','ed','ed')).title='Parede';
+  for(let b=1;b<=T_BLOCOS;b++){
+    const g1=(b-1)*T_FIL+1, g2=b*T_FIL;
+    f.appendChild(at(novo('rot-t',`Bloco ${b} <small id="rbt${b}"></small>`),'l'+b,'l'+b,'c1','c14'));
+    for(let d=1;d<=7;d++){
+      let r1=g1; if(b===T_REUNIAO.bloco && d===7) r1=g1+T_REUNIAO.fileiras[1];
+      f.appendChild(at(novo('banc'),'g'+r1,'g'+g2,'c'+(2*d-1),'c'+(2*d)));
+    }
+  }
+  const ru = at(novo('reuniao',REUNIAO+'<b>Mesa de reunião</b>'),'g'+T_REUNIAO.fileiras[0],'g'+T_REUNIAO.fileiras[1],'c13','c14');
+  ru.setAttribute('role','img'); ru.setAttribute('aria-label','Mesa de reunião'); f.appendChild(ru);
+  for(let g=1;g<=G;g++) T_COL_PIL.forEach(c => { if(tSemPA(c,g) && !T_REUNIAO.col.includes(c)){ const e=at(novo('pil'),'g'+g,'g'+g,'c'+c,'c'+c); e.title='Pilastra'; f.appendChild(e); } });
+  TODAS.forEach(n => { const p=PA[n]; if(p.andar!=='t') return;
+    const b=document.createElement('button'); b.type='button'; b.className='pa'; b.dataset.n=n;
+    b.innerHTML = RAM + `<span class="n">${n}</span>`;
+    b.style.gridRow = RI['g'+p.g]; b.style.gridColumn = CI['c'+p.c];
+    botoes[n]=b; f.appendChild(b); });
+  mapaT.appendChild(f);
+})();
+
+/* ===== ABAS DOS ANDARES ===== */
+let andar = pref.andar==='1' ? '1' : 't';
+function mostrarAndar(a){
+  andar=a; pref.andar=a; gravar(LSP,pref);
+  mapaT.hidden = a!=='t'; mapa.hidden = a!=='1';
+  document.body.classList.toggle('em-t', a==='t');
+  document.querySelectorAll('.andares button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.a===a));
+  if(typeof aplicarZoom==='function') aplicarZoom();
+  if(typeof resumo==='function') resumo();
+}
+document.querySelectorAll('.andares button').forEach(b => b.onclick = () => mostrarAndar(b.dataset.a));
 
 const nomeSt = s => s==='ok' ? '16 GB instalada' : s==='pr' ? 'com problema' : 'pendente';
 function pintar(n, anim){
@@ -342,7 +439,7 @@ function pintar(n, anim){
   b.classList.toggle('tem-obs', !!(r&&r.obs));
   b.setAttribute('aria-pressed', s==='ok');
   b.setAttribute('aria-label', `PA ${n}, ${nomeSt(s)}`);
-  b.title = `PA ${n} · Bloco ${PA[n].bloco} · ${nomeSt(s)}` + (r&&r.t&&s!=='pend' ? ` · ${fmtD(r.t)} ${fmtH(r.t)}` : '') + (r&&r.obs ? ` · ${r.obs}` : '');
+  b.title = `PA ${n} · ${ANDARES[PA[n].andar].nome} · Bloco ${PA[n].bloco} · ${nomeSt(s)}` + (r&&r.t&&s!=='pend' ? ` · ${fmtD(r.t)} ${fmtH(r.t)}` : '') + (r&&r.obs ? ` · ${r.obs}` : '');
   if(anim && s==='ok' && !era){ b.classList.remove('encaixa','solta'); void b.offsetWidth; b.classList.add('encaixa'); setTimeout(()=>b.classList.remove('encaixa'),800); }
   else if(anim && s!=='ok' && era){ b.classList.remove('encaixa','solta'); void b.offsetWidth; b.classList.add('solta'); setTimeout(()=>b.classList.remove('solta'),600); }
 }
@@ -350,20 +447,22 @@ function pintar(n, anim){
 /* ===== PROGRESSO ===== */
 const diaLocal = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function resumo(){
-  let ok=0, pr=0; const porBl={1:[0,0],2:[0,0],3:[0,0]}, seg=[0,0], porDia={};
-  const hoje = diaLocal(new Date()); let hojeT=[];
-  TODAS.forEach(n => { const s=st(n), p=PA[n]; porBl[p.bloco][1]++; if(p.segm) seg[1]++;
-    if(s==='ok'){ ok++; porBl[p.bloco][0]++; if(p.segm) seg[0]++;
-      const t=estado[n].t; if(t){ const d=diaLocal(new Date(t)); porDia[d]=(porDia[d]||0)+1; if(d===hoje) hojeT.push(+new Date(t)); } }
-    else if(s==='pr') pr++; });
-  const pct = ok/TOTAL*100, falta = TOTAL-ok;
-  $('pct').innerHTML = `${pct<10&&pct>0?pct.toFixed(1).replace('.',','):Math.floor(pct)}%<small>instalado</small>`;
-  $('b-ok').style.width = pct+'%'; $('b-pr').style.width = (pr/TOTAL*100)+'%';
-  $('nums').innerHTML = `<span><b>${ok}</b>de ${TOTAL} PAs com 16 GB</span><span><b>${falta}</b>faltam</span>`
-    + (pr?`<span><b>${pr}</b>com problema</span>`:'');
-  $('blocos').innerHTML = BLOCOS.map(b => { const [a,t]=porBl[b.n]; return `<div class="bl"><span>Bloco ${b.n}</span><div class="tr"><i style="width:${a/t*100}%"></i></div><span>${a}/${t}</span></div>`; }).join('')
-    + `<div class="bl"><span>Segmento separado</span><div class="tr"><i style="width:${seg[0]/seg[1]*100}%"></i></div><span>${seg[0]}/${seg[1]}</span></div>`;
-  BLOCOS.forEach(b => { const e=$('rb'+b.n); if(e) e.textContent = `${porBl[b.n][0]}/${porBl[b.n][1]}`; });
+  const hoje = diaLocal(new Date());
+  const conta = l => { let ok=0, pr=0; l.forEach(n=>{ const x=st(n); if(x==='ok') ok++; else if(x==='pr') pr++; }); return {ok,pr,t:l.length}; };
+  const G = conta(TODAS), A = {t:conta(DO('t')), '1':conta(DO('1'))};
+  const pct = G.ok/TOTAL*100, falta = TOTAL-G.ok;
+  $('pct').innerHTML = `${pct<10&&pct>0?pct.toFixed(1).replace('.',','):Math.floor(pct)}%<small>instalado no geral</small>`;
+  $('b-ok').style.width = pct+'%'; $('b-pr').style.width = (G.pr/TOTAL*100)+'%';
+  $('nums').innerHTML = `<span><b>${G.ok}</b>de ${TOTAL} PAs com 16 GB</span><span><b>${falta}</b>faltam</span>`
+    + (G.pr?`<span><b>${G.pr}</b>com problema</span>`:'');
+  const barra = (nome,a,t,cls='') => `<div class="bl ${cls}"><span>${nome}</span><div class="tr"><i style="width:${t?a/t*100:0}%"></i></div><span>${a}/${t}</span></div>`;
+  const blocosDe = a => [1,2,3].map(b => { const c=conta(DO(a).filter(n=>PA[n].bloco===b)); return [b,c]; });
+  let html = barra('Térreo',A.t.ok,A.t.t,'forte') + barra('1º andar',A['1'].ok,A['1'].t,'forte') + `<h3>Blocos do ${andar==='t'?'térreo':'1º andar'}</h3>`;
+  blocosDe(andar).forEach(([b,c]) => html += barra('Bloco '+b,c.ok,c.t));
+  if(andar==='1'){ const c=conta(DO('1').filter(n=>PA[n].segm)); html += barra('Segmento separado',c.ok,c.t); }
+  $('blocos').innerHTML = html;
+  ['t','1'].forEach(a => { $('ta-'+a).textContent = `${A[a].ok}/${A[a].t}`;
+    blocosDe(a).forEach(([b,c]) => { const e=$((a==='t'?'rbt':'rb1')+b); if(e) e.textContent=`${c.ok}/${c.t}`; }); });
   /* fim de semana: sábado 12/12 e domingo 13/12 */
   /* Sábado conta tudo instalado até sábado (incluindo antes); Domingo conta do domingo em diante.
      O alvo do domingo é o total menos o que o sábado fez. */
@@ -389,7 +488,7 @@ function marcar(lista, s, obsNova){
   });
   gravar(LS, estado); resumo();
 }
-mapa.addEventListener('click', e => {
+$('rolo').addEventListener('click', e => {
   const b = e.target.closest('.pa'); if(!b) return;
   const n = +b.dataset.n, s = st(n);
   if(modo==='consultar'){ abrirFicha(n); return; }
@@ -402,13 +501,14 @@ mapa.addEventListener('click', e => {
 const RODS = {instalar:'Toque numa PA para marcar a memória de 16 GB como instalada (toque de novo desfaz). Para várias, digite na busca: 1481, 1490 ou 1481-1492.',
   problema:'Modo problema: toque numa PA para marcar ou tirar o problema (slot com defeito, máquina não liga, memória não reconhecida…).',
   consultar:'Modo consultar: toque numa PA para ver quando foi instalada, por quem, e anotar uma observação.'};
-document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { modo=b.dataset.m;
-  document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b)); $('rod').textContent=RODS[modo]; if(modo!=='consultar') fecharFicha(); });
+document.querySelectorAll('.seg:not(.andares) button').forEach(b => b.onclick = () => { modo=b.dataset.m;
+  document.querySelectorAll('.seg:not(.andares) button').forEach(x=>x.setAttribute('aria-pressed',x===b)); $('rod').textContent=RODS[modo]; if(modo!=='consultar') fecharFicha(); });
 $('pend').onclick = e => { const on = e.currentTarget.getAttribute('aria-pressed')!=='true'; e.currentTarget.setAttribute('aria-pressed',on); document.body.classList.toggle('so-pend',on); };
 
 const TAM=[30,36,44,52,62,72]; let zoom = pref.zoom==='auto'||TAM.includes(pref.zoom) ? pref.zoom : (innerWidth>=900?'auto':44), tam=44;
-const cabe = () => Math.max(26, Math.min(72, Math.floor(($('rolo').clientWidth-32-12-2)/(36+2.1+39/8))));
-function aplicarZoom(){ tam = zoom==='auto'?cabe():zoom; mapa.style.setProperty('--s',tam+'px'); mapa.style.setProperty('--g',Math.max(3,Math.round(tam/8))+'px');
+const cabe = () => { const w=$('rolo').clientWidth-32; return andar==='t' ? Math.max(30, Math.min(60, Math.floor((w-28-2)/(0.85*2+0.6+14+3.6+25/8))))
+  : Math.max(26, Math.min(72, Math.floor((w-12-2)/(36+2.1+39/8)))); };
+function aplicarZoom(){ tam = zoom==='auto'?cabe():zoom; [mapa,mapaT].forEach(m=>{ m.style.setProperty('--s',tam+'px'); m.style.setProperty('--g',Math.max(3,Math.round(tam/8))+'px'); });
   $('ajustar').setAttribute('aria-pressed',zoom==='auto'); pref.zoom=zoom; gravar(LSP,pref); }
 const passo = d => { const l = d>0?TAM.filter(t=>t>tam):TAM.filter(t=>t<tam).reverse(); if(l.length){zoom=l[0];aplicarZoom();} };
 $('menos').onclick=()=>passo(-1); $('mais').onclick=()=>passo(1); $('ajustar').onclick=()=>{zoom='auto';aplicarZoom();};
@@ -439,6 +539,7 @@ function atualizarLista(){
   dica.innerHTML = p.join(' · '); dica.hidden = !p.length;
 }
 function destacar(l, focar){ if(!l.length) return;
+  if(PA[l[0]].andar!==andar) mostrarAndar(PA[l[0]].andar);
   document.querySelectorAll('.pa.achada').forEach(b=>b.classList.remove('achada'));
   l.forEach(n=>{const b=botoes[n]; void b.offsetWidth; b.classList.add('achada');});
   botoes[l[0]].scrollIntoView({behavior:'smooth',block:'center',inline:'center'});
@@ -460,7 +561,8 @@ let fichaN=null; const ficha=$('ficha');
 async function abrirFicha(n){
   fichaN=n; const p=PA[n], s=st(n), r=estado[n];
   $('f-t').textContent='PA '+n;
-  $('f-pos').textContent=`Bloco ${p.bloco}` + (p.segm?' · Segmento separado':'') + ` · ${p.r===10||p.r===11?'ilha do fundo':'ilha '+(PARES.findIndex(x=>x.includes(p.r))+1)}`;
+  $('f-pos').textContent = p.andar==='t' ? `Térreo · Bloco ${p.bloco} · bancada ${Math.ceil(p.c/2)} · fileira ${p.fil}`
+    : `1º andar · Bloco ${p.bloco}` + (p.segm?' · Segmento separado':'') + ` · ${p.r===10||p.r===11?'ilha do fundo':'ilha '+(PARES.findIndex(x=>x.includes(p.r))+1)}`;
   const el=$('f-est'); el.textContent='';
   const add=(t,b)=>{const x=document.createElement(b?'strong':'span');x.textContent=t;el.appendChild(x);};
   add('Status: '); add(nomeSt(s),1);
@@ -482,18 +584,16 @@ addEventListener('keydown',e=>{ if(e.key==='Escape') fecharFicha(); });
 /* ===== EXPORTAR CSV ===== */
 $('exportar').onclick = async () => {
   const pct=(x,t)=>(t?x/t*100:0).toFixed(1).replace('.',',')+'%';
-  const okT=TODAS.filter(n=>st(n)==='ok').length, prT=TODAS.filter(n=>st(n)==='pr').length;
   const agora=new Date().toISOString();
+  const linha=(nome,l)=>{ const a=l.filter(n=>st(n)==='ok').length, q=l.filter(n=>st(n)==='pr').length; return [nome,l.length,a,pct(a,l.length),l.length-a,pct(l.length-a,l.length),q]; };
   const L=[['Instalação de memória 16 GB - Nubank'],['Atualizado em',fmtD(agora,1)+' '+fmtH(agora)],[],
-    ['Resumo','Total de PAs','Concluídas','% concluído','Pendentes','% pendente','Com problema'],
-    ['1º andar',TOTAL,okT,pct(okT,TOTAL),TOTAL-okT,pct(TOTAL-okT,TOTAL),prT]];
-  BLOCOS.forEach(b=>{ const t=TODAS.filter(n=>PA[n].bloco===b.n), a=t.filter(n=>st(n)==='ok').length, q=t.filter(n=>st(n)==='pr').length;
-    L.push(['Bloco '+b.n,t.length,a,pct(a,t.length),t.length-a,pct(t.length-a,t.length),q]); });
-  L.push([],['PA','Bloco','Segmento separado','Status','Data','Horário','Marcado por','Observação']);
-  TODAS.forEach(n=>{ const p=PA[n], s=st(n), r=estado[n]||{}; const h=r.t&&s!=='pend';
-    L.push([n,p.bloco,p.segm?'Sim':'Não',nomeSt(s),h?fmtD(r.t,1):'',h?fmtH(r.t):'',h&&r.por?r.por:'',r.obs||'']); });
+    ['Resumo','Total de PAs','Concluídas','% concluído','Pendentes','% pendente','Com problema'], linha('Geral (térreo + 1º andar)',TODAS)];
+  ['t','1'].forEach(a=>{ L.push(linha(ANDARES[a].nome,DO(a))); [1,2,3].forEach(b=>L.push(linha(`${ANDARES[a].nome} - Bloco ${b}`,DO(a).filter(n=>PA[n].bloco===b)))); });
+  L.push([],['PA','Andar','Bloco','Segmento separado','Status','Data','Horário','Marcado por','Observação']);
+  [...DO('t'),...DO('1')].forEach(n=>{ const p=PA[n], s=st(n), r=estado[n]||{}; const h=r.t&&s!=='pend';
+    L.push([n,ANDARES[p.andar].nome,p.bloco,p.segm?'Sim':'Não',nomeSt(s),h?fmtD(r.t,1):'',h?fmtH(r.t):'',h&&r.por?r.por:'',r.obs||'']); });
   const csv='﻿'+L.map(l=>l.map(v=>/[;"\n]/.test(String(v))?`"${String(v).replace(/"/g,'""')}"`:v).join(';')).join('\r\n');
-  const nome=`memoria-16gb-nubank-1andar-${diaLocal(new Date())}.csv`;
+  const nome=`memoria-16gb-nubank-${diaLocal(new Date())}.csv`;
   const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
   const a=document.createElement('a'); a.href=url; a.download=nome; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),2000); aviso('Relatório baixado');
@@ -553,7 +653,7 @@ function conectar(){
   }, err => { sync('erro','Sem permissão no Firebase'); console.error(err); });
 }
 
-aplicarZoom(); TODAS.forEach(n=>pintar(n,false)); resumo();
+mostrarAndar(andar); TODAS.forEach(n=>pintar(n,false)); resumo();
 if(window.firebase) conectar(); else addEventListener('firebase-pronto', conectar, {once:true});
 }
 </script>
