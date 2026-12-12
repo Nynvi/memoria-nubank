@@ -212,7 +212,23 @@ h1{margin:0;font-size:clamp(30px,5vw,46px);line-height:1.05;font-weight:800;lett
 <p class="rod" id="rod">Toque numa PA para marcar a memória de 16 GB como instalada (toque de novo desfaz). Para várias, digite na busca: 1481, 1490 ou 1481-1492.</p>
 <p class="obsn">Na planilha, os números de 1925 a 1931 e de 1657 a 1664 estavam repetidos. O mapa segue a sequência das fileiras.</p>
 <div class="acoes">
- <button type="button" class="btn" id="exportar">Exportar relatório (CSV)</button>
+ <button type="button" class="btn pri" id="relatorio">Relatório pra operação</button>
+ <button type="button" class="btn" id="exportar">Exportar planilha (CSV)</button>
+</div>
+<style>
+.rel{position:fixed;inset:0;z-index:65;background:#0008;display:grid;place-items:center;padding:16px}
+.rel>div{width:min(560px,100%);max-height:88vh;display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--edge);border-radius:18px;box-shadow:0 20px 60px #0008;overflow:hidden}
+.rel header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px 10px}
+.rel h2{margin:0;font-size:22px;color:var(--roxo-t)}
+.rel pre{margin:0 18px;padding:14px;flex:1;overflow:auto;background:var(--sf);border:1px solid var(--edge);border-radius:12px;font:14px/1.5 Inter,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
+.rel .bts{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 18px}
+</style>
+<div class="rel" id="rel" hidden>
+ <div role="dialog" aria-modal="true" aria-labelledby="rel-t">
+  <header><h2 id="rel-t">Relatório pra operação</h2><button type="button" class="fx" id="rel-x" aria-label="Fechar">×</button></header>
+  <pre id="rel-txt"></pre>
+  <div class="bts"><button type="button" class="btn pri" id="rel-copiar">Copiar texto</button><span style="align-self:center;color:var(--mut);font-size:13.5px">Cola direto no WhatsApp</span></div>
+ </div>
 </div>
 
 <style>
@@ -490,6 +506,37 @@ $('exportar').onclick = async () => {
   const a=document.createElement('a'); a.href=url; a.download=nome; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),2000); aviso('Relatório baixado');
 };
+
+/* ===== RELATÓRIO PRA OPERAÇÃO (texto pro WhatsApp) ===== */
+const pctTxt = (a,t) => (t ? (a/t*100) : 0).toFixed(1).replace('.',',') + '%';
+function faixas(lista){
+  const l=[...lista].sort((a,b)=>a-b), out=[];
+  for(let i=0;i<l.length;){ let j=i; while(j+1<l.length && l[j+1]===l[j]+1) j++;
+    out.push(j>i ? `${l[i]} a ${l[j]}` : String(l[i])); i=j+1; }
+  return out.join(', ') || 'nenhuma';
+}
+function textoRelatorio(){
+  const ok=TODAS.filter(n=>st(n)==='ok'), pr=TODAS.filter(n=>st(n)==='pr'), pend=TODAS.filter(n=>st(n)!=='ok');
+  const agora=new Date();
+  const L=[`*Instalação de memória 16 GB · Nubank*`, `_Atualizado em ${fmtD(agora.toISOString())} às ${fmtH(agora.toISOString())}_`, '',
+    `*1º andar*`,
+    `Concluídas: ${ok.length} de ${TOTAL} (${pctTxt(ok.length,TOTAL)})`,
+    `Pendentes: ${pend.length} de ${TOTAL} (${pctTxt(pend.length,TOTAL)})`];
+  if(pr.length) L.push(`Com problema: ${pr.length} (já contam nas pendentes)`);
+  L.push('');
+  BLOCOS.forEach(b=>{ const t=TODAS.filter(n=>PA[n].bloco===b.n), a=t.filter(n=>st(n)==='ok').length;
+    L.push(`Bloco ${b.n}: ${a} de ${t.length} concluídas (${pctTxt(a,t.length)}) · faltam ${t.length-a}`); });
+  L.push('', `*Máquinas que mudaram (${ok.length})*`, faixas(ok), '', `*Onde está pendente (${pend.length})*`);
+  BLOCOS.forEach(b=>{ const t=pend.filter(n=>PA[n].bloco===b.n); L.push(`Bloco ${b.n} (${t.length}): ${faixas(t)}`); });
+  if(pr.length){ L.push('', `*Com problema (${pr.length})*`); pr.forEach(n=>L.push(`PA ${n}` + (estado[n].obs?` · ${estado[n].obs}`:''))); }
+  return L.join('\n');
+}
+$('relatorio').onclick = () => { $('rel-txt').textContent = textoRelatorio(); $('rel').hidden=false; $('rel-copiar').focus(); };
+$('rel-x').onclick = () => { $('rel').hidden=true; };
+$('rel').addEventListener('click', e => { if(e.target.id==='rel') $('rel').hidden=true; });
+$('rel-copiar').onclick = async () => { try{ await navigator.clipboard.writeText($('rel-txt').textContent); aviso('Relatório copiado. É só colar no WhatsApp.'); }
+  catch{ const r=document.createRange(); r.selectNodeContents($('rel-txt')); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); aviso('Selecionei o texto: copie com Ctrl+C'); } };
+addEventListener('keydown',e=>{ if(e.key==='Escape') $('rel').hidden=true; });
 
 /* ===== UTILITÁRIOS ===== */
 function fmtH(i){ return new Date(i).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); }
